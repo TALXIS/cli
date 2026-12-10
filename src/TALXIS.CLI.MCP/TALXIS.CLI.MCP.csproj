@@ -13,7 +13,7 @@
     <Product>TALXIS CLI MCP Server</Product>
     <Description>TALXIS CLI MCP is a server for developer automation and Power Platform scripting.</Description>
     <PackageTags>cli;dotnet-tool;talxis;automation;powerplatform;txc;mcp-server</PackageTags>
-    <PackageProjectUrl>https://github.com/TALXIS/tools-cli</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/TALXIS/cli</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>package-icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>

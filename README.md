@@ -1,13 +1,6 @@
 # TALXIS DevKit CLI (`txc`)
 
-> [!WARNING]
-> This project is currently in a development phase and not ready for production use.
-> While we actively use these tools internally, our aim is to share and collaborate with the broader community to refine and enhance their capabilities.
-> We are in the process of gradually open-sourcing the code, removing internal dependencies to make it universally applicable.
-> At this stage, it serves as a source of inspiration and a basis for collaboration.
-> We welcome feedback, suggestions, and contributions through pull requests.
->
-> If you wish to use this project for your team, please contact us at hello@networg.com for a personalized onboarding experience and customization to meet your specific needs.
+> **Status: Preview.** We use these tools on customer projects every day. Expect changes between releases, and pin a version. For onboarding or support, contact hello@networg.com.
 
 ---
 
@@ -98,11 +91,12 @@ The fastest way to build Dataverse components. Everything happens locally in you
 
 ```sh
 # Explore available component types and their parameters
-txc workspace component type list
-txc workspace component explain pp-entity
+txc component type list
+txc component type explain pp-entity
 
 # Scaffold a Dataverse entity — instant, local, no environment needed
 txc workspace component create pp-entity \
+  --output src/Solutions.DataModel \
   --param Behavior=New \
   --param PublisherPrefix=tom \
   --param LogicalName=location \
