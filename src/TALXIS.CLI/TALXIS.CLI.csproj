@@ -35,7 +35,7 @@
     <Product>TALXIS CLI</Product>
     <Description>TALXIS CLI (txc) is a .NET global tool for developer automation and Power Platform scripting.</Description>
     <PackageTags>cli;dotnet-tool;talxis;automation;powerplatform;txc</PackageTags>
-    <PackageProjectUrl>https://github.com/TALXIS/tools-cli</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/TALXIS/cli</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>package-icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
