@@ -4,7 +4,8 @@
 
 ```sh
 txc env setting list [--filter <substring>] [--format json|text]
-txc env setting set <setting> <value>
+txc env setting set <setting> <value> [--app <app unique name>] [--solution <solution unique name>]
+txc env theme get | set | reset
 ```
 
 All commands respect `--profile` for targeting a specific environment. See [profiles-and-authentication.md](profiles-and-authentication.md).
@@ -22,20 +23,12 @@ txc env setting set appcopilotenabled 0
 
 **Disable AI form fill assistance (automatic predictions on edit forms):**
 ```sh
-# Check current value (this is a solution-based setting, read-only via CLI)
-txc env setting list --filter FormPredictEnabled
-
-# To change: go to make.powerapps.com > Solutions > add existing Setting Definition
-# "Allow AI to generate predictions on edit forms" and set to false.
+txc env setting set FormPredictEnabled 0
 ```
 
 **Disable AI form insights:**
 ```sh
-# Check current value (solution-based setting, read-only via CLI)
-txc env setting list --filter EnableFormInsights
-
-# To change: go to make.powerapps.com > Solutions > add existing Setting Definition
-# "AI insight cards on forms" and set to false.
+txc env setting set EnableFormInsights false
 ```
 
 **Disable AI Builder preview scenarios:**
@@ -96,6 +89,38 @@ Update the list of blocked attachment file extensions:
 txc env setting set blockedattachments "exe;bat;com;cmd"
 ```
 
+### Setting definitions: app-level values and solutions
+
+Settings that come from Dataverse setting definitions (the "Solution settings" source below) are written through the `SaveSettingValue` action, which creates or updates the `organizationsetting` row. Values are checked against the definition's type, so `true`/`false`, `1`/`0` and `yes`/`no` all work for Boolean settings.
+
+```sh
+# app-level value instead of the environment-level one (the app is published afterwards)
+txc env setting set EnableFormInsights false --app contoso_sales
+
+# add the value to an unmanaged solution so it ships with it
+txc env setting set EnableFormInsights false --solution ContosoCore
+```
+
+Some definitions can only be set per app (use `--app`) or only for the whole environment (drop `--app`); the CLI tells you which.
+
+### Modern app theme
+
+`txc env theme` sets the [modern theme](https://learn.microsoft.com/power-apps/maker/model-driven-apps/modern-theme-overrides) of model-driven apps. It generates the `CustomTheme` XML, creates or updates the theme and logo web resources, publishes them and points the `CustomThemeDefinition` setting at the theme:
+
+```sh
+txc env theme set --base-color "#212121" --header-background "#212121" --header-foreground "#FFFFFF" \
+    --logo ./logo.svg --logo-tooltip "Contoso" --solution ContosoCore
+
+txc env theme get
+txc env theme reset
+```
+
+- `--name` sets the theme web resource name (with publisher prefix). Without it, `--solution` is required and the theme is named `<publisher prefix>_customtheme`.
+- The logo is uploaded as `<name>_logo.<ext>` (.svg, .png, .jpg, .gif, .ico; 156x48 px is the recommended size).
+- Header hover, pressed and selected colours are derived from `--header-background` unless given with `--header-background-hover`, `--header-background-pressed` and `--header-background-selected`. Without any `--header-*` option no `AppHeaderColors` element is written.
+- `reset` removes the environment-level value; the web resources are kept.
+- Apps only show the theme when they use the new look.
+
 ## Discovering settings
 
 List all settings and filter by keyword:
@@ -124,10 +149,7 @@ Power Platform stores environment settings across multiple APIs due to historica
 |--------|----------|
 | Control plane (`api.powerplatform.com`) | `PowerApps_AllowCodeApps`, `copilotStudio_ConnectedAgents`, SAS IP restrictions |
 | Organization table (Dataverse) | `isauditenabled`, `maxuploadfilesize`, `blockedattachments`, `aipromptsenabled` |
-| Solution settings (Dataverse) | `EnableFormInsights`, `appcopilotenabled`, `FormPredictEnabled` |
+| Solution settings (Dataverse setting definitions) | `EnableFormInsights`, `FormPredictEnabled`, `CustomThemeDefinition` |
 | Copilot governance | `PowerPlatform_Anthropic` and other AI model access toggles |
 
-When updating, the CLI automatically routes to the correct backend based on the setting name. You don't need to know where a setting is stored.
-
-> [!NOTE]
-> Some settings from the solution settings source are read-only through `txc` in this release. If an update fails, check whether the setting requires a solution component change (e.g. via `make.powerapps.com` > Solutions > Setting definitions).
+When updating, the CLI automatically routes to the correct backend based on the setting name. You don't need to know where a setting is stored. `--app` and `--solution` only apply to setting definitions.

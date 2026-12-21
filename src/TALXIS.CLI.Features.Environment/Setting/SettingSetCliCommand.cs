@@ -26,13 +26,20 @@ public class SettingSetCliCommand : ProfiledCliCommand
     [CliArgument(Description = "Value to set. Booleans (true/false) and integers are auto-coerced.")]
     public required string Value { get; set; }
 
+    [CliOption(Name = "--app", Description = "Unique name of a model-driven app. Sets an app-level value of a Dataverse setting definition instead of the environment-level one.", Required = false)]
+    public string? App { get; set; }
+
+    [CliOption(Name = "--solution", Description = "Unique name of an unmanaged solution to add the setting value to (Dataverse setting definitions only).", Required = false)]
+    public string? Solution { get; set; }
+
     protected override async Task<int> ExecuteAsync()
     {
         var service = TxcServices.Get<IEnvironmentSettingsService>();
-        await service.UpdateAsync(Profile, Name, Value, CancellationToken.None)
+        await service.UpdateAsync(Profile, Name, Value, App, Solution, CancellationToken.None)
             .ConfigureAwait(false);
 
-        OutputFormatter.WriteResult("succeeded", $"Setting '{Name}' updated to '{Value}'.");
+        var scope = string.IsNullOrWhiteSpace(App) ? string.Empty : $" for app '{App}'";
+        OutputFormatter.WriteResult("succeeded", $"Setting '{Name}' updated to '{Value}'{scope}.");
         return ExitSuccess;
     }
 }

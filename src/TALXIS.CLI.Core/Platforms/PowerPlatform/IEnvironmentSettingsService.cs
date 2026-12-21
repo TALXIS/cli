@@ -27,11 +27,16 @@ public interface IEnvironmentSettingsService
     /// Updates a single environment setting. The correct backend is resolved
     /// automatically based on the setting name. The <paramref name="value"/>
     /// string is auto-coerced to the appropriate type (bool / int / string).
+    /// <paramref name="appUniqueName"/> writes an app-level value and
+    /// <paramref name="solutionUniqueName"/> adds the value to a solution; both
+    /// apply only to Dataverse setting definitions.
     /// </summary>
     Task UpdateAsync(
         string? profileName,
         string settingName,
         string value,
+        string? appUniqueName,
+        string? solutionUniqueName,
         CancellationToken ct);
 }
 
