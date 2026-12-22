@@ -30,12 +30,13 @@ then each of these that applies to the change:
 
 | Subject | Question | Rules |
 |---|---|---|
-| Agents | Can an agent with only the command line find it, run it and read its result? | [RUN-1](local-stack/running-the-local-stack.md#run-1), [RUN-8](local-stack/running-the-local-stack.md#run-8), [OUT-1](output-for-agents.md#out-1) |
+| Agents | Can an agent with only the command line find it, run it and read its result? | [RUN-1](local-stack/running-the-local-stack.md#run-1), [RUN-8](local-stack/running-the-local-stack.md#run-8), [OUT-1](output-for-agents.md#out-1), [OUT-2](output-for-agents.md#out-2) |
+| Dataverse alone | Does a command against an environment still work with nothing but `txc` and a sign-in? Is a development tool closed to a workload that is deployed to Dataverse? | [REQ-1](what-txc-may-require.md#req-1) to [REQ-3](what-txc-may-require.md#req-3) |
 | Every way to run | Does a command give the same result in-process and out of process, and run when no local process can be reached? | [RUN-2](local-stack/running-the-local-stack.md#run-2) to [RUN-4](local-stack/running-the-local-stack.md#run-4) |
 | One process | Can two calls, or a project's familiar command, start a second process for one folder? | [RUN-5](local-stack/running-the-local-stack.md#run-5), [RUN-7](local-stack/running-the-local-stack.md#run-7), [RUN-9](local-stack/running-the-local-stack.md#run-9), [INS-2](local-stack/parallel-instances-and-ports.md#ins-2) |
 | Local | Does a local environment still start offline, with no account, within its budget? | [LPR-2](local-stack/what-the-local-process-holds.md#lpr-2), [LPR-3](local-stack/what-the-local-process-holds.md#lpr-3), [Performance](local-stack/performance.md#rules) |
 | Addresses | Does it listen on a fixed port, need an administrator, or forward a request off the machine? | [Parallel instances and ports](local-stack/parallel-instances-and-ports.md#rules) |
-| Other users | Can another user of the machine reach an endpoint it opens? | [LPR-4](local-stack/what-the-local-process-holds.md#lpr-4) |
+| Other users | Can another user of the machine reach an endpoint it opens, or read what it fetched? | [LPR-4](local-stack/what-the-local-process-holds.md#lpr-4), [LST-5](local-stack/where-local-state-lives.md#lst-5) |
 | What keeps running | Does a process or a watcher stay in memory when nobody uses it? | [RUN-10](local-stack/running-the-local-stack.md#run-10), [RUN-11](local-stack/running-the-local-stack.md#run-11), [WCP-2](local-stack/watching-code-projects.md#wcp-2) |
 | Current files | Can a request be answered on older content than the files on disk? | [Following workspace files](local-stack/following-workspace-files.md#rules) |
 | Same metadata as the build | Does every workspace it loads pass through the build's kernel steps? | [LDW-1](loading-a-workspace.md#ldw-1) |

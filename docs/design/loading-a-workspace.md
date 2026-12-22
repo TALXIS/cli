@@ -1,13 +1,13 @@
 # Loading a workspace
 
-A command, the local process and the language server each load a
+A command that works on source files, the local process and the language server each load a
 [workspace](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#workspace) through the kernel. This
 page says what the command line resolves before a load, and which build steps it runs on what was loaded.
 
 ## How it works
 
-The command line restores nupkgs, signs a person in and chooses the environment before a load. The kernel itself calls
-no NuGet feed and no environment during one
+The command line restores nupkgs, signs in and chooses the environment before a load. A command that works only against
+an environment signs in and loads no workspace. The kernel itself calls no NuGet feed and no environment during one
 ([SRC-4](https://github.com/TALXIS/metadata/blob/master/docs/design/workspace/metadata-sources.md#src-4)).
 
 | Input | Resolved by |
@@ -24,7 +24,8 @@ can't be rebuilt until it ends
 
 - <a id="ldw-1"></a>LDW-1 DO run the build's kernel steps, with the build's parameters, on every workspace that a
   command, the local process or the language server loads. They would otherwise see other metadata than the build packs
-  ([BST-1](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/build-steps.md#bst-1))
+  ([BST-1](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/build-steps.md#bst-1)). A folder
+  without a project, such as an unpacked solution zip, has no build and loads as it is
 
 ## Related
 

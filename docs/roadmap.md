@@ -12,8 +12,7 @@ Each milestone starts with a thin slice
 
 ## 1. Metadata from environments
 
-What the command line fetches from an environment stays on the machine, outside the repository, and a workspace can use
-it offline.
+A capture of an environment stays on the machine, outside the repository, and a workspace can use it offline.
 
 | Needs | From |
 |---|---|
@@ -23,6 +22,7 @@ it offline.
 |---|---|
 | [Where local state lives](design/local-stack/where-local-state-lives.md) | What is fetched from environments |
 | [Loading a workspace](design/loading-a-workspace.md) | Nupkgs, sign-in and the environment, resolved before a load |
+| [What `txc` may require](design/what-txc-may-require.md) | All |
 | [Usage telemetry](design/usage-telemetry.md) | All |
 
 ## 2. Feedback on edit

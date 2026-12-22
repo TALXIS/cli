@@ -13,8 +13,8 @@ The TALXIS command line sends these requests:
 
 | Operation | Requests |
 |---|---|
-| Import | A query on `solution`, `StageSolution`, then `StageAndUpgradeAsync` or `ImportSolutionAsync`, then polls of `asyncoperation` until it completes |
-| Reading the result, `txc environment deployment get` | Queries on `msdyn_solutionhistory`, `packagehistory` and `importjob`, and `RetrieveFormattedImportJobResults` |
+| Import | A query on `solution`, `StageSolution`, then `StageAndUpgradeAsync` or `ImportSolutionAsync`. With `--wait`, then reads of `asyncoperation` until it completes |
+| Reading the result, `txc environment deployment get` | Queries on `msdyn_solutionhistory`, `packagehistory` and, by the id of a queued import, `asyncoperation`. With `--full`, then `importjob` and `RetrieveFormattedImportJobResults` |
 | Uninstall | A query on `solution`, then a delete of the `solution` record |
 
 ### PD packages

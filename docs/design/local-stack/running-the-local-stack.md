@@ -1,7 +1,8 @@
 # Running the local stack
 
-The local stack runs a workload on one machine while people and coding agents change it. They start it, ask it for its
-state and stop it through the command line.
+The local stack runs a workload on one machine while people and coding agents change it, whether the workload is
+deployed to Dataverse or to the TALXIS runtime. They start it, ask it for its state and stop it through the command
+line. Work against a Dataverse environment alone never needs it.
 
 ## How it works
 
@@ -19,6 +20,9 @@ A command runs in one of three ways:
 | In-process | In `txc` itself |
 | Out of process, in the foreground | In the local process, while `txc` blocks until the process ends |
 | Out of process, in the background | In the local process, which keeps running after `txc` returns |
+
+Whichever way a command runs, Package Deployer and the Configuration Migration tool run in a child process of `txc` that
+ends with it. Their assemblies change how a process loads assemblies, so the local process never loads them.
 
 An editor, such as VS Code, reaches the kernel through the
 [language server](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/language-server.md).
@@ -60,6 +64,9 @@ reaches the same stack: `npm run dev` for JavaScript, `dotnet run` or F5 for .NE
   in the background is otherwise left running
 - <a id="run-11"></a>RUN-11 DO end a local process when its memory passes a ceiling. Commands still run in-process
   ([RUN-3](#run-3))
+- <a id="run-12"></a>RUN-12 DO start a background local process with output streams of its own, outside the process tree
+  of the call that starts it. The MCP server otherwise waits for its output until it ends, and kills it with a cancelled
+  call
 
 ## Acceptance
 

@@ -15,6 +15,8 @@ codes of every command.
 
 - <a id="out-1"></a>OUT-1 DO let an agent learn from the command line's output which commands and workspace edits exist
   and what each does
+- <a id="out-2"></a>OUT-2 DO return each diagnostic in the result of a command, with its code, file, position and
+  message, through the MCP server too. An agent can't act on a count
 
 ## Related
 

@@ -1,10 +1,12 @@
 # Publishing metadata snapshots
 
-A deployment uploads the files of a
+A deployment of a workload whose screens the TALXIS host draws uploads the files of a
 [metadata snapshot](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#metadata-snapshot) to
 static storage, such as a CDN. The
 [frontend](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#frontend) and other programs load it
 from there.
+
+A workload that runs on Dataverse with Power Apps needs none. Unified Interface reads metadata from its environment.
 
 ## How it works
 

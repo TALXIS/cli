@@ -23,11 +23,28 @@ the background ([RUN-6](running-the-local-stack.md#run-6)).
 | The [local host](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#local-host) | TALXIS/frontend ([hosts](https://github.com/TALXIS/frontend/blob/master/docs/design/hosts/hosts.md)) |
 | A watcher for each code project in use | The command that the build SDK names ([watching code projects](watching-code-projects.md)) |
 
-Where no local process can be reached ([RUN-3](running-the-local-stack.md#run-3)), `txc` loads the same nupkgs itself
-and calls the in-process protocol binding.
+Where no local process can be reached ([RUN-3](running-the-local-stack.md#run-3)), a command on a workspace or a local
+environment loads the nupkgs it needs itself and calls the in-process protocol binding. A command against a Dataverse
+environment never needs them.
 
 The command line sets what a local environment follows: the saved changes of the workspace
 ([PUB-2](https://github.com/TALXIS/metadata/blob/master/docs/design/versions/draft-saved-and-published.md#pub-2)).
+
+### What it shows of a workload that runs on Dataverse
+
+The local stack serves every workload, whichever
+[runtime](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#runtime) it is deployed to. A
+workload that runs on Dataverse with Power Apps meets another server and another UI in production:
+
+| Tried in the local stack | On Dataverse with Power Apps |
+|---|---|
+| Diagnostics, solution layers, the result of an import | The same. Dataverse's behavior is the kernel's specification |
+| Requests, plug-ins and security | The same where the local environment supports the message. It refuses what it doesn't support, and lists it |
+| Flows | They run only on Dataverse |
+| Forms, views and navigation | Drawn from the same metadata by Unified Interface, with its own controls. Only a control binding to a control of the frontend draws the same control in both ([Unified Interface](https://github.com/TALXIS/frontend/blob/master/docs/design/hosts/unified-interface.md)) |
+
+So the last check of a screen, of a flow and of anything the local environment refused is a delivery to a development
+environment ([syncing](../environments/syncing-with-a-development-environment.md)).
 
 ### Sign-in
 
@@ -49,7 +66,8 @@ To seed it with records of a live environment, the command line reads them from 
 ## Rules
 
 - <a id="lpr-1"></a>LPR-1 DO run the local environment from the backend's nupkgs, and add to it only addresses, sign-in,
-  code replacement and the following of the workspace. A test passed on one process host then holds on the others
+  code replacement and the following of the workspace. A test passed on one process host of the backend then holds on
+  its others
 - <a id="lpr-2"></a>LPR-2 DO run a local environment in one local process, with no account anywhere, and with the
   plug-in worker that the backend's nupkgs start
 - <a id="lpr-3"></a>LPR-3 DO run the local process with no network at all: no public DNS name, no download and no

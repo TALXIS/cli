@@ -1,7 +1,9 @@
 # Syncing with a development environment
 
 Syncing keeps a development environment and the source files of a workload in step. A delivery sends the environment
-what changed in the source files, and a pull brings the environment's state back to them.
+what changed in the source files, and a pull brings the environment's state back to them. Work on an environment without
+source files needs none of this: the commands of `txc environment` for solutions, schema and records work against any
+environment, a shared one included.
 
 ## How it works
 
@@ -46,10 +48,12 @@ Before a pull, the command line can list what the pull would overwrite, changing
 - <a id="syn-2"></a>SYN-2 DO NOT compare a development environment with the source files before a delivery, or merge
   their changes part by part. The delivery overwrites the environment's own unmanaged changes, and the only merges are
   Dataverse's import and Git's
-- <a id="syn-3"></a>SYN-3 DO NOT write a component instance to an environment through the Web API; deliver and read only
-  through the environment commands of the command line
+- <a id="syn-3"></a>SYN-3 DO NOT let a delivery or a pull write a component instance through the Web API; deliver and
+  read only through import, publish and export. A command with which a user changes one component instance in an
+  environment, such as `txc environment entity attribute create`, is no delivery
 - <a id="syn-4"></a>SYN-4 DO overwrite the source files with the state of the environment on a pull, and leave showing
-  and merging the difference to Git. Stop before overwriting a file with uncommitted changes, as `git pull` does
+  and merging the difference to Git. In a Git repository, stop before overwriting a file with uncommitted changes, as
+  `git pull` does. Elsewhere, ask before overwriting files
 - <a id="syn-5"></a>SYN-5 DO let a pull first list the files it would overwrite and what changes in each, and change
   nothing. A pull overwrites, and nothing merges before Git
 - <a id="syn-6"></a>SYN-6 DO deliver the whole solution to a development environment whose solution state is lost

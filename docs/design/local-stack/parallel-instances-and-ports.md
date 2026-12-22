@@ -20,17 +20,21 @@ gets a host name of its own. A client of the SDK reaches an instance in one of t
 
 An agent finds its instance's addresses in the JSON output of the command line's status command.
 
+Open: how a person opens the local host when the instance runs in a container somewhere else, such as a codespace, and
+the browser reaches it by a forwarded address.
+
 ## Rules
 
 - <a id="ins-1"></a>INS-1 DO give an instance's listeners free ports at its first start, record them in the user
-  profile, and keep them on later starts while free. Never listen on a fixed port, except the opt-in address of
-  [INS-5](#ins-5). An address that changes on every start breaks what tools and browsers keep, and a fixed port collides
-  with the next local process on the machine
+  profile, and keep them on later starts while free. Never let an instance listen on a fixed port, except the opt-in
+  address of [INS-5](#ins-5). An address that changes on every start breaks what tools and browsers keep, and a fixed
+  port collides with the next local process on the machine
 - <a id="ins-2"></a>INS-2 DO run one instance for each user and workspace folder. Name it by a hash of the folder's real
   path, labeled with the folder's name or a given one, never by Git. Agents working in parallel folders then don't share
   one, and people use other source control, or lay out folders in other ways
 - <a id="ins-3"></a>INS-3 DO route the command line's SDK client and every tool it starts to an instance through a proxy
-  setting for the instance's host name only, and leave every other host's proxy setting as it is. Dataverse's SDK for
+  setting for the instance's host name only, and leave every other host's proxy setting as it is. Set it in code, in
+  each process of `txc`, Package Deployer's included: an environment variable holds for every host. Dataverse's SDK for
   .NET ignores the port, and a proxy setting needs no administrator, certificate or network
 - <a id="ins-4"></a>INS-4 DO accept, on the instance's port, requests that a client sends through the proxy setting,
   over http on loopback. The client drops any port in the address it is given ([BH01](#how-dataverse-does-it))
@@ -51,7 +55,7 @@ An agent finds its instance's addresses in the JSON output of the command line's
 | BH01 | The SDK for .NET drops the port of the address it is given and rebuilds its addresses from the host name: 5555 became 80, and 5556 became 443. It reaches only port 443 for https and port 80 for http, and it accepts plain http. With a connection string, the first sign-in probe keeps the port; no call after a sign-in was observed | Observed: a local test, 2026-12, `ServiceClient` 1.2.10 and 1.2.27. [SDK for .NET source](https://github.com/microsoft/PowerPlatform-DataverseServiceClient), [microsoft/PowerPlatform-DataverseServiceClient#523](https://github.com/microsoft/PowerPlatform-DataverseServiceClient/issues/523) |
 | BH02 | The SDK for .NET sends its organization service and Web API requests through the proxy its process sets, `HttpClient.DefaultProxy` or the `http_proxy` and `https_proxy` environment variables, unless `no_proxy` names the host. `HttpClient.DefaultProxy` applies to every `HttpClient` of the process. The SDK for .NET takes no handler or endpoint of its own. A process started from another inherits its environment variables | Observed: a local test, 2026-12, `ServiceClient` 1.2.27 |
 | BH03 | The SDK for .NET reaches a backend at a loopback address other than 127.0.0.1, such as 127.0.0.2, over https on port 443 when the certificate names that address and is trusted, and over http on port 80. Two backends on 127.0.0.2:443 and 127.0.0.3:443 run side by side. A host name that resolves to such an address works the same | Observed: a local test, 2026-12, `ServiceClient` 1.2.27 |
-| BH04 | Through the proxy, the SDK for .NET reaches a backend by a host name that no DNS server resolves, and resolves no name itself. Two backends, each set as the proxy of its own client, received the organization service and Web API requests with their own name as the host. Without the proxy, the client reached neither | Observed: a local test, 2026-12, `ServiceClient` 1.2.27, with backends on ports 5555 and 5556 named `dev-a.invalid` and `dev-b.invalid` |
+| BH04 | Through the proxy, the SDK for .NET reaches a backend by a host name that no DNS server resolves, and resolves no name itself. Two backends, each set as the proxy of its own client, received the organization service and Web API requests with their own name as the host. Without the proxy, the client reached neither | Observed: a local test, 2026-12, `ServiceClient` 1.2.10 and 1.2.27, with backends on ports 5555 and 5556 named `dev-a.invalid` and `dev-b.invalid` |
 
 ## Acceptance
 
