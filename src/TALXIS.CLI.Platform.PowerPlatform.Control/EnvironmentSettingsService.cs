@@ -18,6 +18,7 @@ public sealed class EnvironmentSettingsService : IEnvironmentSettingsService
     private readonly IConfigurationResolver _resolver;
     private readonly IPowerPlatformEnvironmentCatalog _catalog;
     private readonly ISettingsBackend[] _backends;
+    private readonly SolutionSettingsBackend _solutionSettings;
     private readonly ILogger<EnvironmentSettingsService> _logger;
 
     public EnvironmentSettingsService(
@@ -33,6 +34,8 @@ public sealed class EnvironmentSettingsService : IEnvironmentSettingsService
         _logger = loggerFactory?.CreateLogger<EnvironmentSettingsService>()
             ?? NullLogger<EnvironmentSettingsService>.Instance;
 
+        _solutionSettings = new SolutionSettingsBackend(tokens, httpFactory);
+
         // Backends in priority order for update routing.
         _backends = new ISettingsBackend[]
         {
@@ -40,7 +43,7 @@ public sealed class EnvironmentSettingsService : IEnvironmentSettingsService
             new CopilotGovernanceSettingsBackend(tokens, httpFactory,
                 loggerFactory?.CreateLogger<CopilotGovernanceSettingsBackend>()),
             new OrganizationTableSettingsBackend(tokens, httpFactory),
-            new SolutionSettingsBackend(tokens, httpFactory),
+            _solutionSettings,
         };
     }
 
@@ -73,7 +76,8 @@ public sealed class EnvironmentSettingsService : IEnvironmentSettingsService
     }
 
     public async Task UpdateAsync(
-        string? profileName, string settingName, string value, CancellationToken ct)
+        string? profileName, string settingName, string value,
+        string? appUniqueName, string? solutionUniqueName, CancellationToken ct)
     {
         var ctx = await _resolver.ResolveAsync(profileName, ct).ConfigureAwait(false);
         var envId = await ResolveEnvironmentIdAsync(ctx, ct).ConfigureAwait(false);
@@ -81,6 +85,17 @@ public sealed class EnvironmentSettingsService : IEnvironmentSettingsService
         _logger.LogDebug(
             "Updating setting '{Setting}' to '{Value}' for environment {EnvironmentId}.",
             settingName, value, envId);
+
+        if (!string.IsNullOrWhiteSpace(appUniqueName) || !string.IsNullOrWhiteSpace(solutionUniqueName))
+        {
+            if (await _solutionSettings.TrySaveAsync(ctx.Connection, ctx.Credential, settingName, value,
+                    appUniqueName, solutionUniqueName, ct).ConfigureAwait(false))
+                return;
+
+            throw new InvalidOperationException(
+                $"Setting '{settingName}' is not a Dataverse setting definition. " +
+                "--app and --solution only apply to setting definitions (see 'txc env setting list').");
+        }
 
         // Try each backend in priority order until one handles the setting.
         foreach (var backend in _backends)
