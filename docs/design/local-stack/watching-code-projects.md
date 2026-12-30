@@ -8,7 +8,7 @@ the local process keeps the output of each code project current while the local 
 
 The local process runs a watcher for each code project in use. The build SDK names each code project's watch or build
 command and its output folder
-([BCP-1](https://github.com/TALXIS/metadata/blob/master/docs/platform/local-development/building-code-projects.md#bcp-1)).
+([BCP-1](https://github.com/TALXIS/sdk/blob/master/docs/design/building-code-projects.md#bcp-1)).
 
 ## Rules
 
@@ -19,8 +19,8 @@ command and its output folder
 
 ## Related
 
-- [Building code projects](https://github.com/TALXIS/metadata/blob/master/docs/platform/local-development/building-code-projects.md):
-  the commands and the outputs of a code project
+- [Building code projects](https://github.com/TALXIS/sdk/blob/master/docs/design/building-code-projects.md) in
+  TALXIS/sdk: the commands and the outputs of a code project
 - [Build output](https://github.com/TALXIS/metadata/blob/master/docs/design/versions/compiled-content.md#build-output):
   the output folder as a metadata source, and compiled content in a metadata version
 - [Running the local stack](running-the-local-stack.md#the-development-loop): what starts the watchers

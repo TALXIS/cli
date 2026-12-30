@@ -88,5 +88,5 @@ reaches the same stack: `npm run dev` for JavaScript, `dotnet run` or F5 for .NE
 - [Language server process](../language-server-process.md): what an editor connects to
 - [Command line and build](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/command-line-and-build.md):
   what the command line takes from the kernel
-- [Building code projects](https://github.com/TALXIS/metadata/blob/master/docs/platform/local-development/building-code-projects.md):
-  the familiar commands of a project, which call the command line
+- [Building code projects](https://github.com/TALXIS/sdk/blob/master/docs/design/building-code-projects.md) in
+  TALXIS/sdk: the familiar commands of a project, which call the command line

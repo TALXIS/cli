@@ -2,7 +2,7 @@
 
 Debugging and tracing show what a workload does while the [local stack](running-the-local-stack.md#the-development-loop)
 runs. A trace viewer reads the stack's OpenTelemetry, and a debugger needs the source maps and PDBs of each build
-([BCP-4](https://github.com/TALXIS/metadata/blob/master/docs/platform/local-development/building-code-projects.md#bcp-4)).
+([BCP-4](https://github.com/TALXIS/sdk/blob/master/docs/design/building-code-projects.md#bcp-4)).
 
 ## How it works
 
@@ -24,7 +24,7 @@ process loads, read the file.
 
 - [RUN-8](running-the-local-stack.md#run-8): the commands that print logs and traces without a viewer
 - [Usage telemetry](../usage-telemetry.md): what `txc` reports to its maintainer, apart from the stack's OpenTelemetry
-- [Building code projects](https://github.com/TALXIS/metadata/blob/master/docs/platform/local-development/building-code-projects.md#bcp-1):
-  the build commands whose output a debugger reads
+- [Building code projects](https://github.com/TALXIS/sdk/blob/master/docs/design/building-code-projects.md#bcp-1) in
+  TALXIS/sdk: the build commands whose output a debugger reads
 - [Reloading a changed control](https://github.com/TALXIS/frontend/blob/master/docs/design/hosts/reloading-a-changed-control.md):
   how the local host loads a bundle, so that the browser finds its source map

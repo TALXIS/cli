@@ -51,7 +51,7 @@ results. It stores no business data.
 | The workspace, the [build steps](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/build-steps.md), and the API packages of the [metadata API](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/metadata-api.md) and the [solution messages](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/solution-messages.md) | The kernel |
 | The nupkgs of a local environment that takes solutions, then those of its data API | TALXIS/backend |
 | The rendering of declarations, the [local host](https://github.com/TALXIS/frontend/blob/master/docs/design/hosts/hosts.md), which in turn needs the local process of this milestone, and data providers for the backend | TALXIS/frontend |
-| The watch or build command and the output folder of each code project ([building code projects](https://github.com/TALXIS/metadata/blob/master/docs/platform/local-development/building-code-projects.md)) | TALXIS/sdk |
+| The watch or build command and the output folder of each code project ([building code projects](https://github.com/TALXIS/sdk/blob/master/docs/design/building-code-projects.md)) | TALXIS/sdk |
 
 | Topic | Part this milestone adds |
 |---|---|
