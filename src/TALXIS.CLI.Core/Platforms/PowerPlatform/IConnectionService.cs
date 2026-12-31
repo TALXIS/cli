@@ -40,6 +40,10 @@ public sealed record ConnectionCreateOutcome(
 /// <param name="AuthMethod">Named connection parameter set; null picks the connector's default.</param>
 /// <param name="Parameters">Connection parameter values, secrets included. Never logged.</param>
 /// <param name="AttemptConsent">Try to complete OAuth consent silently for user credentials.</param>
+/// <param name="RefreshCredentials">
+/// Write <paramref name="Parameters"/> to a connection that is already connected, so a renewed
+/// secret takes effect. Without parameters there is nothing to write and it stays unchanged.
+/// </param>
 /// <remarks>
 /// <see cref="Parameters"/> holds secrets in clear text. Services never pass the
 /// options to a log statement or an exception message, and callers must not either.
@@ -49,7 +53,8 @@ public sealed record ConnectionCreateOptions(
     string DisplayName,
     string? AuthMethod,
     IReadOnlyDictionary<string, string> Parameters,
-    bool AttemptConsent);
+    bool AttemptConsent,
+    bool RefreshCredentials = false);
 
 /// <summary>Outcome of <see cref="IConnectionService.TestAsync"/>.</summary>
 /// <param name="Tested">
@@ -150,7 +155,8 @@ public interface IConnectionService : IConnectionReader
 {
     /// <summary>
     /// Idempotent by connector and display name: an existing connected
-    /// connection is returned unchanged.
+    /// connection is returned unchanged, unless
+    /// <see cref="ConnectionCreateOptions.RefreshCredentials"/> asks to write its credentials again.
     /// </summary>
     Task<ConnectionCreateOutcome> CreateAsync(
         string? profileName, ConnectionCreateOptions options, CancellationToken ct);

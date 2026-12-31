@@ -45,7 +45,8 @@ internal sealed class ConnectionProvisioner
         var connector = await _connectors.ResolveAsync(target, options.Connector, ct).ConfigureAwait(false);
 
         var existing = await FindExistingAsync(target, connector, options.DisplayName, ct).ConfigureAwait(false);
-        if (existing is not null && ConnectionStatusCodes.IsConnected(existing.ConnectionStatus))
+        var refresh = options.RefreshCredentials && options.Parameters.Count > 0;
+        if (existing is not null && ConnectionStatusCodes.IsConnected(existing.ConnectionStatus) && !refresh)
         {
             return new ConnectionCreateOutcome(
                 ConnectionOutcomeStatus.Unchanged, existing.ConnectionId, connector.ApiId, options.DisplayName,

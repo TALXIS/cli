@@ -74,6 +74,25 @@ public class ConnectionServiceTests
         Assert.Empty(platform.Sent(Put, "/connections/"));
     }
 
+    [Theory]
+    [InlineData(true, ConnectionOutcomeStatus.Updated, 1)]
+    [InlineData(false, ConnectionOutcomeStatus.Unchanged, 0)]
+    public async Task Create_WithRefreshCredentials_WritesParametersToTheSameConnection(bool refresh, ConnectionOutcomeStatus expected, int writes)
+    {
+        const string api = "shared_commondataserviceforapps";
+        var platform = ConnectionFixtures.Platform(api, ConnectionFixtures.DataverseConnector(), ConnectionFixtures.Wrap(ConnectionFixtures.Connected("abc123", api, "Deploy")))
+            .On(Put, "/connections/abc123", HttpStatusCode.OK, ConnectionFixtures.Connected("abc123", api, "Deploy"));
+        var service = ConnectionFixtures.Service(platform, new FakeTokens(), ConnectionFixtures.ServicePrincipal());
+        var parameters = new Dictionary<string, string> { ["token:clientId"] = "a", ["token:TenantId"] = "t", ["token:clientSecret"] = "renewed" };
+
+        var outcome = await service.CreateAsync(
+            null, new ConnectionCreateOptions(api, "Deploy", "ServicePrincipalOauth", parameters, true, refresh), CancellationToken.None);
+
+        Assert.Equal(expected, outcome.Status);
+        Assert.Equal("abc123", outcome.ConnectionId);
+        Assert.Equal(writes, platform.Sent(Put, "/connections/abc123").Count());
+    }
+
     [Fact]
     public async Task Create_TwoConnectionsWithTheSameName_IsAValidationError()
     {

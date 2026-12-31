@@ -5,6 +5,7 @@ using TALXIS.CLI.Core;
 using TALXIS.CLI.Core.DependencyInjection;
 using TALXIS.CLI.Core.Contracts.Dataverse;
 using TALXIS.CLI.Core.Contracts.Packaging;
+using TALXIS.CLI.Features.Environment.Connection;
 using TALXIS.CLI.Logging;
 
 namespace TALXIS.CLI.Features.Environment.Package;
@@ -36,17 +37,32 @@ public class PackageImportCliCommand : ProfiledCliCommand
     [CliOption(Name = "--settings", Description = "Runtime settings string for Package Deployer.", Required = false)]
     public string? Settings { get; set; }
 
+    [CliOption(Name = "--settings-name", Description = "Name of a deployment settings file inside the package (DeploymentSettings/<name>.json in its assets folder) with the connections and environment variable values to assign. Missing connections are created before the import.", Required = false)]
+    public string? SettingsName { get; set; }
+
+    [CliOption(Name = "--settings-file", Description = "Path of a deployment settings JSON file (pac / Power Platform Build Tools format) to use instead of one inside the package.", Required = false)]
+    public string? SettingsFile { get; set; }
+
     [CliOption(Name = "--log-file", Description = "Path to Package Deployer log file.", Required = false)]
     public string? LogFile { get; set; }
 
     [CliOption(Name = "--log-console", Description = "Enable Package Deployer console logging.", Required = false)]
     public bool LogConsole { get; set; }
 
+    // The settings can fail on a connector or connection, which has its own next step.
+    protected override string? GetValidationHint(Exception ex) => ConnectionCommandSupport.HintFor(ex);
+
     protected override async Task<int> ExecuteAsync()
     {
         if (string.IsNullOrWhiteSpace(Package))
         {
             Logger.LogError("'package' argument is required.");
+            return ExitValidationError;
+        }
+
+        if (!string.IsNullOrWhiteSpace(SettingsName) && !string.IsNullOrWhiteSpace(SettingsFile))
+        {
+            Logger.LogError("Pass either --settings-name or --settings-file, not both.");
             return ExitValidationError;
         }
 
@@ -103,7 +119,9 @@ public class PackageImportCliCommand : ProfiledCliCommand
             Verbose: Verbose,
             NuGetPackageName: nugetPackageName,
             NuGetPackageVersion: nugetPackageVersion,
-            TempWorkingDirectory: tempWorkingDirectory), CancellationToken.None).ConfigureAwait(false);
+            TempWorkingDirectory: tempWorkingDirectory,
+            SettingsFile: SettingsFile,
+            SettingsName: SettingsName), CancellationToken.None).ConfigureAwait(false);
 
         if (result.InteractiveAuthRequired)
         {
