@@ -148,6 +148,10 @@ Deploy, inspect, and manage solutions and packages in the target environment.
 txc env pkg import TALXIS.Controls.FileExplorer.Package
 txc env deploy get --package-name TALXIS.Controls.FileExplorer.Package
 
+# Deploy with the package's own settings for an environment: creates the missing
+# connections, then assigns them and the environment variable values
+txc env pkg import ./MyApp.pdpkg.zip --settings-name test
+
 # Import a solution, target a different environment for one call
 txc env sln import ./Solutions/MySolution_managed.zip --profile customer-b-prod
 

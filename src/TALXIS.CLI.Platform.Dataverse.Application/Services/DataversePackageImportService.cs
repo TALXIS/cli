@@ -8,10 +8,18 @@ namespace TALXIS.CLI.Platform.Dataverse.Application.Services;
 
 internal sealed class DataversePackageImportService : IPackageImportService
 {
+    private readonly PackageSettingsService _settings;
+
+    public DataversePackageImportService(PackageSettingsService settings)
+        => _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+
     public async Task<PackageImportResult> ImportAsync(PackageImportRequest request, CancellationToken ct)
     {
         try
         {
+            // First, because it needs no sign-in: a mistake in the settings shows right away.
+            var plan = _settings.Load(request);
+
             try
             {
                 await DataverseCommandBridge.PrimeTokenAsync(request.ProfileName, ct).ConfigureAwait(false);
@@ -26,11 +34,19 @@ internal sealed class DataversePackageImportService : IPackageImportService
                     InteractiveAuthRequired: true);
             }
 
+            IReadOnlyList<BoundPackageReference> bound = [];
+            var runtimeSettings = request.Settings;
+            if (plan is not null)
+            {
+                bound = await _settings.EnsureConnectionsAsync(request.ProfileName, plan, ct).ConfigureAwait(false);
+                runtimeSettings = PackageSettingsPlanner.AddToRuntimeSettings(request.Settings, plan, bound);
+            }
+
             var deploy = await LegacyAssemblyHostSubprocess.RunPackageDeployerAsync(new PackageDeployerRequest(
                 request.PackagePath,
                 ProfileId: request.ProfileName ?? string.Empty,
                 ConfigDirectory: null,
-                request.Settings,
+                runtimeSettings,
                 request.LogFile,
                 request.LogConsole,
                 request.Verbose,
@@ -38,6 +54,9 @@ internal sealed class DataversePackageImportService : IPackageImportService
                 ParentProcessId: System.Environment.ProcessId,
                 NuGetPackageName: request.NuGetPackageName,
                 NuGetPackageVersion: request.NuGetPackageVersion)).ConfigureAwait(false);
+
+            if (deploy.Succeeded && plan is not null)
+                await _settings.AssignRemainingAsync(request.ProfileName, plan, bound, ct).ConfigureAwait(false);
 
             return new PackageImportResult(
                 Succeeded: deploy.Succeeded,

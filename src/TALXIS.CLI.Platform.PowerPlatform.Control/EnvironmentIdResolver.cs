@@ -8,18 +8,23 @@ namespace TALXIS.CLI.Platform.PowerPlatform.Control;
 
 /// <summary>
 /// The stored environment id wins; otherwise the environment is looked up in
-/// the platform catalog from the Dataverse URL.
+/// the platform catalog from the Dataverse URL. Where the catalog can't answer,
+/// the environment's own Dataverse can: an application identity usually may not
+/// list environments, but it can always ask the one it works with.
 /// </summary>
 internal sealed class EnvironmentIdResolver : IEnvironmentIdResolver
 {
     private readonly IPowerPlatformEnvironmentCatalog _catalog;
+    private readonly IDataverseEnvironmentIdSource? _dataverse;
     private readonly ILogger _logger;
 
     public EnvironmentIdResolver(
         IPowerPlatformEnvironmentCatalog catalog,
+        IDataverseEnvironmentIdSource? dataverse = null,
         ILogger<EnvironmentIdResolver>? logger = null)
     {
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+        _dataverse = dataverse;
         _logger = logger ?? NullLogger<EnvironmentIdResolver>.Instance;
     }
 
@@ -42,30 +47,39 @@ internal sealed class EnvironmentIdResolver : IEnvironmentIdResolver
             "EnvironmentId not stored on connection '{ConnectionId}'. Resolving via the Power Platform catalog...",
             connection.Id);
 
-        var environment = await LookUpAsync(connection, credential, environmentUrl, ct).ConfigureAwait(false)
+        return await LookUpAsync(connection, credential, environmentUrl, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException(
                 $"Could not resolve a Power Platform environment for '{environmentUrl}'. " +
                 "Set the environment ID on the connection, or re-run the connection live check.");
-
-        return environment.EnvironmentId;
     }
 
     // Listing environments needs Power Platform admin rights, which an application
     // identity usually lacks; say how to get past that instead of just the 403.
-    private async Task<PowerPlatformEnvironmentSummary?> LookUpAsync(
+    private async Task<Guid?> LookUpAsync(
         Connection connection, Credential credential, Uri environmentUrl, CancellationToken ct)
     {
         try
         {
-            return await _catalog
+            var environment = await _catalog
                 .TryGetByEnvironmentUrlAsync(connection, credential, environmentUrl, ct)
                 .ConfigureAwait(false);
+
+            return environment?.EnvironmentId
+                ?? await AskDataverseAsync(connection, credential, ct).ConfigureAwait(false);
         }
         catch (InvalidOperationException ex) when (!SilentConsentHelper.IsUserCredential(credential))
         {
+            if (await AskDataverseAsync(connection, credential, ct).ConfigureAwait(false) is { } id)
+                return id;
+
             throw new InvalidOperationException(
                 ex.Message + " An application credential usually cannot list environments: store the environment ID " +
                 "on the connection by running its live check once with a user credential.", ex);
         }
     }
+
+    private async Task<Guid?> AskDataverseAsync(Connection connection, Credential credential, CancellationToken ct)
+        => _dataverse is null
+            ? null
+            : await _dataverse.TryReadAsync(connection, credential, ct).ConfigureAwait(false);
 }

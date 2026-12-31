@@ -58,7 +58,7 @@ txc env connection permission remove <connection-id> [--connector <c>] (same pri
 
 Binding a connection reference, or turning on a flow, is checked as the acting identity: it must own the connection or have it shared (`ConnectionAuthorizationFailed` otherwise). A pipeline that runs as a service principal therefore needs the connection shared with it. `can-view` ("can use") is enough. The owner cannot be removed.
 
-A profile that uses a service principal needs the environment id stored on its connection, because an application identity usually cannot list environments. Run `txc config profile validate <profile> --refresh-env-type` once with a user credential to store it.
+An application identity usually cannot list environments, so for a service principal profile `txc` reads the environment id from Dataverse. If that fails, run `txc config profile validate <profile> --refresh-env-type` once with a user credential to store it.
 
 ## Connection references
 
@@ -75,6 +75,50 @@ txc env connection-reference delete <logical-name> --yes
 ### Deploying with references
 
 The step-by-step recipe (connector import order, sharing with the pipeline identity, binding, verifying nothing is unbound) lives in the agent skill [`connection-management.md`](../src/TALXIS.CLI.Features.Docs/Skills/connection-management.md), which is the single authoritative copy.
+
+### Deploying a package with settings
+
+`txc env pkg import` can create the connections and assign them, together with environment variable values:
+
+```sh
+txc env pkg import ./MyApp.pdpkg.zip --settings-name test            # DeploymentSettings/test.json in the package's assets folder
+txc env pkg import ./MyApp.pdpkg.zip --settings-file ./test.json     # a file on disk
+```
+
+One file covers every solution in the package. It has the format of `pac solution create-settings`, with an optional `Connection`:
+
+```json
+{
+  "EnvironmentVariables": [
+    { "SchemaName": "lab_webhookurl", "Value": "${WEBHOOK_URL}" }
+  ],
+  "ConnectionReferences": [
+    { "LogicalName": "lab_foodfacts" },
+    {
+      "LogicalName": "lab_dataverse",
+      "Connection": {
+        "DisplayName": "Dataverse (deploy)",
+        "AuthMethod": "ServicePrincipalOauth",
+        "Parameters": {
+          "token:clientId": "${AZURE_CLIENT_ID}",
+          "token:TenantId": "${AZURE_TENANT_ID}",
+          "token:clientSecret": "${DATAVERSE_CLIENT_SECRET}"
+        }
+      }
+    }
+  ]
+}
+```
+
+No connection id is needed, so the same file works for every environment. For each reference, in this order:
+
+1. With a `ConnectionId`, that connection is used. It has to exist.
+2. A reference that is `bound` keeps its connection, whoever owns it. When it is the connection these settings created and all `Parameters` are available, they are written to it again, so a renewed secret takes effect.
+3. Otherwise the connection with the `DisplayName` (default: the reference's logical name) is used, or created. That includes a reference bound to a connection that is not visible to you: it was deleted or belongs to someone who has not shared it.
+
+`${NAME}` is filled in from the environment variables of the process, so keep secrets there and never in the file. An environment variable value whose `${NAME}` is not set is left as it is in the target environment; a connection that has to be created without one stops the command.
+
+Everything is checked before the import starts. `ConnectorId` is optional and defaults to the connector in the solution. A custom connector has to be in the environment already, so import its solution first. After the import, `txc` also assigns what Package Deployer skipped, which happens when the environment already has the solution's version. Entries that match nothing in the package are warnings.
 
 ## Output and exit codes
 

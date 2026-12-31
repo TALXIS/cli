@@ -1,4 +1,5 @@
 using TALXIS.CLI.Core.Model;
+using TALXIS.CLI.Core.Platforms.PowerPlatform;
 using TALXIS.CLI.Platform.PowerPlatform.Control;
 using Xunit;
 
@@ -80,6 +81,29 @@ public class EnvironmentIdResolverTests
 
         Assert.Contains("403 Forbidden", ex.Message);
         Assert.Contains("store the environment ID", ex.Message);
+    }
+
+    private sealed class DataverseSource(Guid? answer) : IDataverseEnvironmentIdSource
+    {
+        public Task<Guid?> TryReadAsync(Connection connection, Credential credential, CancellationToken ct) => Task.FromResult(answer);
+    }
+
+    [Fact]
+    public async Task ADeniedLookupForAnApplicationCredential_IsAnsweredByDataverse()
+    {
+        var id = await new EnvironmentIdResolver(new FailingCatalog(), new DataverseSource(CatalogId))
+            .ResolveAsync(WithoutStoredId(), ConnectionFixtures.ServicePrincipal(), CancellationToken.None);
+
+        Assert.Equal(CatalogId, id);
+    }
+
+    [Fact]
+    public async Task AnEnvironmentTheCatalogDoesNotList_IsAnsweredByDataverse()
+    {
+        var id = await new EnvironmentIdResolver(new RecordingCatalog(null), new DataverseSource(CatalogId))
+            .ResolveAsync(WithoutStoredId(), ConnectionFixtures.User(), CancellationToken.None);
+
+        Assert.Equal(CatalogId, id);
     }
 
     [Fact]

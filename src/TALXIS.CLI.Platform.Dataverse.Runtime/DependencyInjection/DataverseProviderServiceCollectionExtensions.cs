@@ -72,6 +72,7 @@ public static class DataverseProviderServiceCollectionExtensions
             EnvironmentManagementService>();
         services.AddSingleton<TALXIS.CLI.Core.Platforms.PowerPlatform.IEnvironmentUserProvisioningService,
             EnvironmentUserProvisioningService>();
+        services.AddSingleton<TALXIS.CLI.Core.Platforms.PowerPlatform.IDataverseEnvironmentIdSource, DataverseEnvironmentIdSource>();
         services.AddTxcPowerPlatformConnectivity();
         services.AddSingleton<IDataverseLiveChecker, DataverseLiveChecker>();
         services.AddSingleton<IEnvironmentTypeResolver, DataverseEnvironmentTypeResolver>();

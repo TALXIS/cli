@@ -16,7 +16,14 @@ public sealed record PackageImportRequest(
     /// Temporary working directory created by NuGet restore. Service is responsible for
     /// deleting it after the import attempt, regardless of outcome.
     /// </summary>
-    string? TempWorkingDirectory);
+    string? TempWorkingDirectory,
+    /// <summary>Path of a deployment settings file to apply. Excludes <see cref="SettingsName"/>.</summary>
+    string? SettingsFile = null,
+    /// <summary>
+    /// Name of a deployment settings file inside the package: <c>DeploymentSettings/&lt;name&gt;.json</c>
+    /// in its assets folder.
+    /// </summary>
+    string? SettingsName = null);
 
 /// <summary>
 /// Result of a single package import attempt.
@@ -38,5 +45,10 @@ public sealed record PackageImportResult(
 /// </summary>
 public interface IPackageImportService
 {
+    /// <summary>
+    /// Imports the package. With deployment settings, the connections they name are found or
+    /// created first, and nothing is imported when one of them can't be used.
+    /// </summary>
+    /// <exception cref="ArgumentException">The deployment settings are missing, malformed or can't be satisfied.</exception>
     Task<PackageImportResult> ImportAsync(PackageImportRequest request, CancellationToken ct);
 }

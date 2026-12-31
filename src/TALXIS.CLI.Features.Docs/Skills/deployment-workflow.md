@@ -26,6 +26,8 @@ The path defaults to the current directory. For a Build SDK project directory, i
 
 `--wait` blocks until the import finishes (can take minutes). **If the caller has a timeout** (an MCP request, a short shell timeout), **do not use `--wait`**: poll `txc environment deployment get --async-operation-id <guid>` (or `--latest`) until status is `Completed` or `Failed`, then review its findings (warnings, errors). Where nothing times out (a CI job), `--wait` is fine. Never query the `asyncoperation` table directly; `deployment get` parses the findings.
 
+For a package, `txc environment package import <package> --settings-name <name>` also creates the missing connections and assigns them with the environment variable values; see [connection-management](connection-management.md).
+
 ### 5. Publish
 ```
 txc environment solution publish

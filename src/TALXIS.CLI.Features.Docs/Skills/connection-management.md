@@ -42,6 +42,8 @@ Every mutating command returns a `status` (`created`, `updated`, `unchanged`, `a
 4. Import the solution, then bind each reference: `environment_connection-reference_update` with `--connection-id`. Binding is idempotent.
 5. Verify nothing is left unbound: `environment_connection-reference_list` with `--unbound` returns an empty list.
 
+A package does steps 2, 4 and 5 by itself when it is imported with deployment settings: `environment_package_import` with `--settings-name <name>` (a `DeploymentSettings/<name>.json` in the package's assets folder) or `--settings-file <path>`. List each reference by `LogicalName` without a connection id; add a `Connection` with `AuthMethod` and `Parameters` where the connector needs a sign-in, with secrets as `${NAME}` from environment variables. The identity that deploys owns the connections it creates, so nothing has to be shared.
+
 Create a reference by hand with `environment_connection-reference_create` (use `--solution` to put it in a solution and `--connection-id` to bind it in one step).
 
 ## Sharing a Connection
